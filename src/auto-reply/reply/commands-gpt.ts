@@ -41,7 +41,9 @@ export const handleGptCommand: CommandHandler = defineAuthorizedTextCommand(
           text: [
             `当前模型：${currentModel ?? "未设置"}`,
             report,
-            picker?.channelData ? "选择下方模型切换当前会话：" : "切换模型：/models openai 或 /model 提供商/模型",
+            picker?.channelData
+              ? "选择下方模型切换当前会话："
+              : "切换模型：/models openai 或 /model 提供商/模型",
           ].join("\n\n"),
           channelData: picker?.channelData,
         },
