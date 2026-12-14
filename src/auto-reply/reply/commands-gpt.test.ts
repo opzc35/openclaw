@@ -5,6 +5,7 @@ const fixtures = vi.hoisted(() => ({
   usage: vi.fn(),
   cache: vi.fn(),
   ids: ["p"],
+  authFlow: "",
 }));
 
 vi.mock("../../agents/agent-scope.js", () => ({
@@ -13,7 +14,10 @@ vi.mock("../../agents/agent-scope.js", () => ({
 }));
 vi.mock("../../agents/auth-profiles.js", () => ({
   ensureAuthProfileStoreAsync: () => ({
-    profiles: { p: { provider: "openai", type: "oauth" }, q: { provider: "openai", type: "oauth" } },
+    profiles: {
+      p: { provider: "openai", type: "oauth", authFlow: fixtures.authFlow },
+      q: { provider: "openai", type: "oauth" },
+    },
   }),
   resolveAuthProfileOrder: () => fixtures.ids,
 }));
@@ -33,8 +37,11 @@ const now = Date.parse("2026-12-14T13:00:00Z");
 
 beforeEach(() => {
   fixtures.ids = ["p"];
+  fixtures.authFlow = "";
   fixtures.usage.mockReset().mockResolvedValue({
-    providers: [{ provider: "openai", authProfileId: "p", windows: [{ label: "5h", usedPercent: 28 }] }],
+    providers: [
+      { provider: "openai", authProfileId: "p", windows: [{ label: "5h", usedPercent: 28 }] },
+    ],
   });
   fixtures.cache.mockReset().mockResolvedValue({
     cacheStatus: { status: "fresh", cachedFiles: 1 },
@@ -44,7 +51,9 @@ beforeEach(() => {
 
 it("queries a unique GPT subscription even with a different active provider", async () => {
   const report = await buildGptReport(ctx, now);
-  expect(fixtures.usage).toHaveBeenCalledWith(expect.objectContaining({ requiredAuthProfileId: "p" }));
+  expect(fixtures.usage).toHaveBeenCalledWith(
+    expect.objectContaining({ requiredAuthProfileId: "p" }),
+  );
   expect(report).toContain("剩余 72%");
   expect(report).toContain("500 tokens");
   expect(fixtures.cache).toHaveBeenCalledTimes(2);
@@ -53,6 +62,15 @@ it("queries a unique GPT subscription even with a different active provider", as
 it("does not guess among multiple accounts", async () => {
   fixtures.ids = ["p", "q"];
   expect(await buildGptReport(ctx)).toContain("多个 OpenAI");
+  expect(fixtures.usage).not.toHaveBeenCalled();
+});
+
+it("keeps local totals without querying unsupported subscription sharing", async () => {
+  fixtures.authFlow = "chatgpt-token-sharing";
+  const report = await buildGptReport(ctx, now);
+  expect(report).toContain("不提供订阅剩余比例");
+  expect(report).not.toContain("%");
+  expect(report).toContain("500 tokens");
   expect(fixtures.usage).not.toHaveBeenCalled();
 });
 
