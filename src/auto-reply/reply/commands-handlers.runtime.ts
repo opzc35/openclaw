@@ -11,6 +11,7 @@ import { handleDiagnosticsCommand } from "./commands-diagnostics.js";
 import { handleFollowupCommand } from "./commands-followup.js";
 import { handleForkCommand } from "./commands-fork.js";
 import { handleGoalCommand } from "./commands-goal.js";
+import { handleGptCommand } from "./commands-gpt.js";
 import {
   handleCommandsListCommand,
   handleExportSessionCommand,
@@ -63,6 +64,7 @@ export function loadCommandHandlers(): CommandHandler[] {
     handleCommandsListCommand,
     handleSkillCommandUsage,
     handleToolsCommand,
+    handleGptCommand,
     handleStatusCommand,
     handleGoalCommand,
     handleDashboardCommand,

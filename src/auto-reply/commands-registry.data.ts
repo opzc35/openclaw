@@ -6,7 +6,21 @@ import { listThinkingLevels } from "./thinking.js";
 let cachedCommands: ChatCommandDefinition[] | null = null;
 
 export function getChatCommands(): ChatCommandDefinition[] {
-  return (cachedCommands ??= buildBuiltinChatCommands({ listThinkingLevels }));
+  return (cachedCommands ??= [
+    ...buildBuiltinChatCommands({ listThinkingLevels }),
+    {
+      key: "gpt",
+      nativeName: "gpt",
+      nativeProviders: ["telegram"],
+      description: "Show GPT quota, local usage and model picker (owner DM).",
+      textAliases: ["/gpt"],
+      scope: "both",
+      tier: "essential",
+      category: "status",
+      acceptsArgs: true,
+      modelIndependent: "always",
+    },
+  ]);
 }
 
 export function listReservedChatSlashCommandNames(extraNames: string[] = []): Set<string> {
